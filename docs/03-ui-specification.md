@@ -123,13 +123,15 @@ Exclude ambiguous characters
 
 Default: Unchecked.
 
+
 When enabled, the following characters must be excluded:
 
-0
-O
-1
-l
-I
+- 0
+- O
+- 1
+- l
+- I
+
 3.7 Generate Password Button
 
 This is the primary action.
@@ -174,6 +176,18 @@ All four character categories enabled.
 Exclude ambiguous disabled.
 
 Resetting must not persist any password or preference.
+
+Placement:
+
+Within the password configuration section.
+
+Visual treatment:
+
+Discreet text-style control.
+Deep navy text.
+Clear hover and keyboard focus states.
+Must not compete visually with the primary Generate Password button.
+
 
 3.10 Copy Confirmation
 
@@ -254,6 +268,16 @@ css
 
 
 These are approved initial styling references. Additional CSS may be introduced to support responsive behaviour, accessibility and interaction states without changing the visual identity.
+
+
+### Symbol character set
+
+The approved symbol set for SecureKey v1.0 is:
+
+!@#$%^&*()-_=+[]{};:,.?
+
+The implementation must use this exact set, subject to ambiguous-character exclusion.
+
 
 5. Interaction Requirements
 User action	Expected behaviour

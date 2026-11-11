@@ -49,7 +49,9 @@ Provide four independently configurable character categories:
 Lowercase letters: a-z
 Uppercase letters: A-Z
 Numbers: 0-9
-Symbols: an explicitly defined symbol set
+Symbols: !@#$%^&*()-_=+[]{};:,.?
+
+
 
 All four categories are enabled by default.
 
@@ -232,6 +234,13 @@ Add copy functionality with feedback.
 Perform keyboard and screen-reader accessibility testing.
 
 Additional reset functionality must also be implemented and tested.
+
+Additional implementation requirements:
+
+- Implement Reset Defaults within the password configuration section.
+- Verify that reset restores all approved default settings.
+- Ensure invalid character-set configurations are handled gracefully.
+
 
 13. Technology Stack
 Technology	Responsibility
