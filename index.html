@@ -10,18 +10,18 @@
 
     <meta name="theme-color" content="#90ee90" />
     <title>SecureKey | Password Generator</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
     <main class="app-container">
       <header class="brand-header">
         <h1 class="brand-name">SecureKey</h1>
-        <p class="brand-tagline">Strong Password, Made Simple.</p>
+        <p class="brand-tagline">Strong Passwords, Made Simple.</p>
       </header>
       <section class="generator" aria-labelledby="generator-title">
         <header class="generator-header">
-          <h2 class="generator-title">Password Generator</h2>
+          <h2 id="generator-title">Password Generator</h2>
         </header>
         <section class="password-output" aria-label="Password output">
           <div class="output-header">
@@ -159,7 +159,7 @@
                 id="excludeAmbiguous"
                 name="excludeAmbiguous"
               />
-              <span>Exclude Ambiguous Character (0, O, 1, l, I)</span>
+              <span>Exclude Ambiguous Characters (0, O, 1, l, I)</span>
             </label>
             <button type="button" class="reset-button" id="resetButton">
               <svg
@@ -193,7 +193,7 @@
             >
               <path d="M13 2 3 14h7l-1 8 12-14h-8z" />
             </svg>
-            <span>Generate Passwords</span>
+            <span>Generate Password</span>
           </button>
           <button type="button" class="copy-button" id="copyButton" disabled>
             <svg
