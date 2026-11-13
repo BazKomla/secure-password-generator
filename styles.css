@@ -462,3 +462,43 @@ button:disabled {
     animation-iteration-count: 1 !important;
   }
 }
+
+.developer-signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 0 12px;
+  color: rgba(16, 27, 59, 0.72);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+
+.developer-signature svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.developer-signature span {
+  line-height: 1.5;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+  .developer-signature {
+    gap: 6px;
+    margin-top: 15px;
+    font-size: 0.72rem;
+  }
+
+  .developer-signature svg {
+    width: 14px;
+    height: 14px;
+  }
+}
