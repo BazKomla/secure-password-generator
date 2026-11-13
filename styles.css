@@ -92,16 +92,19 @@ body {
 
 .generator {
   width: 100%;
-  max-width: var(--container-width);
+  max-width: 620px;
   padding: 30px;
   background: var(--color-glass);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--color-glass-border);
   box-shadow: var(--card-shadow);
+
+  border-radius: 25px;
 }
 .generator-header {
-  margin-bottom: 25px;
+  margin-top: -10px;
+  margin-bottom: 20px;
   text-align: center;
 }
 .generator-title {
@@ -116,7 +119,7 @@ body {
   background: var(--color-output);
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 14px;
-  margin-bottom: 28px;
+  margin-bottom: 18px;
 }
 .output-header {
   display: flex;
@@ -134,6 +137,7 @@ body {
 .password-value {
   display: block;
   width: 100%;
+  min-width: 0;
   min-height: 35px;
   color: var(--color-navy);
   font-size: 1.15rem;
@@ -149,11 +153,20 @@ body {
   margin-top: 16px;
   color: var(--color-text-muted);
 }
+.character-count-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+
 .character-count-container svg {
   flex-shrink: 0;
 }
 .character-count {
   font-size: 0.8rem;
+  margin: 0;
 }
 
 .inline-copy-button {
@@ -189,6 +202,12 @@ body {
 
 .password-settings {
   width: 100%;
+  padding: 20px;
+  background: var(--color-output);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+  margin-top: 0;
+  margin-bottom: 18px;
 }
 .settings-header {
   display: flex;
@@ -206,49 +225,71 @@ body {
 }
 
 .length-control {
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content minmax(150px, 1fr) max-content;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 15px;
+  column-gap: 18px;
+  margin-bottom: 25px;
 }
+.length-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
 .length-heading label {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 .length-heading output {
   color: var(--color-navy);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 #passwordLength {
   display: block;
   width: 100%;
+  min-width: 0;
+  margin: 0;
   height: 7px;
   accent-color: var(--color-navy);
   cursor: pointer;
 }
 .length-range {
   display: block;
-  margin-top: 9px;
+  margin-top: 0px;
   color: var(--color-text-secondary);
   font-size: 0.8rem;
   text-align: right;
+  white-space: nowrap;
 }
 
 .character-options {
   display: grid;
-  grid-template-columns: repeat(2, min-max(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 16px;
   gap: 17px 14px;
   border: none;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 139, 0.12);
 }
 .option-item {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 10px;
   color: var(--color-text-primary);
   font-size: 0.9rem;
   font-weight: 500;
+  line-height: 1.5;
   cursor: pointer;
 }
 .option-item input[type="checkbox"] {
@@ -261,15 +302,19 @@ body {
 
 .settings-footer {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 16px;
-  padding-top: 19px;
+  padding-top: 18px;
   border-top: 1px solid rgba(0, 0, 139, 0.12);
 }
 .ambiguous-option {
   font-size: 0.82rem;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
 }
 .reset-button {
   display: inline-flex;
@@ -288,6 +333,8 @@ body {
   transition:
     background var(--transition-fast),
     transform var(--transition-fast);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .reset-button:hover {
   background: rgba(255, 255, 255, 0.7);
@@ -302,13 +349,13 @@ body {
 .generator-actions {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  margin-top: 30px;
+  gap: 12px;
+  margin-top: 18px;
 }
 .generate-button,
 .copy-button {
   width: 100%;
-  min-height: 52px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -358,6 +405,10 @@ body {
   line-height: 1.5;
   text-align: center;
 }
+.status-message:empty,
+.error-message:empty {
+  display: none;
+}
 .status-message {
   color: var(--color-success);
 }
@@ -391,10 +442,19 @@ button:disabled {
   .app-container {
     padding: 40px 20px;
   }
-
   .generator {
-    max-width: 520px;
-    padding: 27px;
+    max-width: 560px;
+    padding: 26px;
+  }
+  .length-control {
+    column-gap: 12px;
+  }
+  .password-settings,
+  .password-output {
+    padding: 18px;
+  }
+  .settings-footer {
+    gap: 10px;
   }
 }
 /*Mobile Responsiveness */
@@ -403,52 +463,66 @@ button:disabled {
     justify-content: flex-start;
     padding: 38px 15px;
   }
-
   .brand-header {
     margin-bottom: 23px;
   }
-
   .brand-name {
     font-size: 2.3rem;
   }
-
   .brand-tagline {
     font-size: 0.9rem;
   }
-
   .generator {
-    padding: 22px 17px;
+    width: 100%;
+    padding: 20px 16px;
     border-radius: 17px;
   }
-
   .generator-title {
     font-size: 1.4rem;
   }
-
+  .password-settings,
   .password-output {
     padding: 16px;
   }
-
   .password-value {
     font-size: 1rem;
   }
-
   .settings-header h3 {
     font-size: 1.05rem;
   }
-
   .character-options {
     grid-template-columns: 1fr;
     gap: 15px;
+    row-gap: 15px;
   }
-
   .settings-footer {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
+    flex-wrap: wrap;
   }
-
   .reset-button {
     align-self: flex-end;
+  }
+  .length-control {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+    column-gap: 12px;
+  }
+  .length-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .length-heading label,
+  .length-heading output {
+    white-space: nowrap;
+  }
+  .length-range {
+    text-align: right;
+  }
+  .ambiguous-option {
+    white-space: normal;
   }
 }
 /*Reduced Motion*/
@@ -487,6 +561,8 @@ button:disabled {
 
 .developer-signature span {
   line-height: 1.5;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 /* Mobile responsiveness */
