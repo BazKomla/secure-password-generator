@@ -34,6 +34,19 @@ const DEFAULT_SETTINGS = Object.freeze({
   excludeAmbiguous: false,
 });
 
+/*Character Set Definitions */
+
+const CHARACTER_SETS = Object.freeze({
+  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  lowercase: "abcdefghijklmnopqrstuvwxyz",
+  numbers: "0123456789",
+  symbols: "!@#$%^&*()-_=+[]{};:,.?",
+});
+
+/*Ambiguous Characters */
+
+const AMBIGUOUS_CHARACTERS = "O0Il1";
+
 /*Application State */
 
 const settings = {
@@ -108,7 +121,7 @@ function validateSettings() {
 
   if (!hasSelectedCategory) {
     return {
-      isValide: false,
+      isValid: false,
       message: "Please enable at least one character category.",
     };
   }
@@ -118,6 +131,75 @@ function validateSettings() {
     isValid: true,
     message: "",
   };
+}
+
+/*Remove Ambiguous Character */
+
+function removeAmbiguousCharacters(characters) {
+  return characters
+    .split("")
+    .filter((characters) => !AMBIGUOUS_CHARACTERS.includes(characters))
+    .join("");
+}
+
+/*Build Available Character Pools */
+
+function buildCharacterPools() {
+  const pools = [];
+
+  //Uppercase character pool
+  if (settings.includeUppercase) {
+    let characters = CHARACTER_SETS.uppercase;
+
+    if (settings.excludeAmbiguous) {
+      characters = removeAmbiguousCharacters(characters);
+    }
+
+    pools.push({
+      name: "uppercase",
+      characters,
+    });
+  }
+
+  //lowercase character pool
+  if (settings.includeLowercase) {
+    let characters = CHARACTER_SETS.lowercase;
+
+    if (settings.excludeAmbiguous) {
+      characters = removeAmbiguousCharacters(characters);
+    }
+
+    pools.push({
+      name: "lowercase",
+      characters,
+    });
+  }
+
+  //Numeric character pool
+  if (settings.includeNumbers) {
+    let characters = CHARACTER_SETS.numbers;
+
+    if (settings.excludeAmbiguous) {
+      characters = removeAmbiguousCharacters(characters);
+    }
+
+    pools.push({
+      name: "numbers",
+      characters,
+    });
+  }
+
+  //Symbol character pool
+  if (settings.includeSymbols) {
+    const characters = CHARACTER_SETS.symbols;
+
+    pools.push({
+      name: "symbols",
+      characters,
+    });
+  }
+
+  return pools;
 }
 
 /*Display validation feedback */
