@@ -83,18 +83,81 @@ function updateSettingsFromControls() {
   settings.excludeAmbiguous = elements.excludeAmbiguous.checked;
 }
 
+/*Password Configuration Validation */
+
+function validateSettings() {
+  //Check the password length is valid
+  const validLength =
+    Number.isInteger(settings.length) &&
+    settings.length >= 8 &&
+    settings.length <= 64;
+
+  if (!validLength) {
+    return {
+      isValid: false,
+      message: "Password length must be between 8 and 64.",
+    };
+  }
+
+  //Check whether at least one character category is enabled
+  const hasSelectedCategory =
+    settings.includeUppercase ||
+    settings.includeLowercase ||
+    settings.includeNumbers ||
+    settings.includeSymbols;
+
+  if (!hasSelectedCategory) {
+    return {
+      isValide: false,
+      message: "Please enable at least one character category.",
+    };
+  }
+
+  //The confirmation has passed validation
+  return {
+    isValid: true,
+    message: "",
+  };
+}
+
+/*Display validation feedback */
+
+function clearFeedback() {
+  elements.statusMessage.textContent = "";
+  elements.errorMessage.textContent = "";
+}
+
+function handleGenerateRequest() {
+  //Read the latest settings from the interface
+  updateSettingsFromControls();
+
+  //Remove feedback from anh previous attempt
+  clearFeedback();
+
+  //Validate the current configuration
+  const validation = validateSettings();
+
+  if (!validation.isValid) {
+    elements.errorMessage.textContent = validation.message;
+    return;
+  }
+
+  elements.statusMessage.textContent = "Your password settings are valid.";
+}
+
+/*Handle Settings Changes */
+
+function handleCharacterOptionChange() {
+  updateSettingsFromControls();
+  clearFeedback();
+}
+
 /*Update the Password Length Display */
 
 function handleLengthChange() {
   updateSettingsFromControls();
-
   elements.lengthValue.textContent = settings.length;
-}
-
-/*Handle character option changes */
-
-function handleCharacterOptionChange() {
-  updateSettingsFromControls();
+  clearFeedback();
 }
 
 /*The Events Listeners */
@@ -116,6 +179,7 @@ elements.excludeAmbiguous.addEventListener(
   "change",
   handleCharacterOptionChange,
 );
+elements.generateButton.addEventListener("click", handleGenerateRequest);
 
 /*Start The Application */
 initializeApp();
