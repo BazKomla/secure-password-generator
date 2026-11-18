@@ -202,6 +202,56 @@ function buildCharacterPools() {
   return pools;
 }
 
+/*Cryptographically Secure Random Selection  */
+
+function getSecureRandomIndex(maxExclusive) {
+  //Validate the requested range
+  if (
+    !Number.isInteger(maxExclusive) ||
+    maxExclusive < 1 ||
+    maxExclusive > 256
+  ) {
+    throw new RangeError(
+      "The random index limit must be an integer between 1 and 256.",
+    );
+  }
+
+  //Check wether secure random generation is available
+  if (
+    typeof crypto === "undefined" ||
+    typeof crypto.getRandomValues !== "function"
+  ) {
+    throw new Error(
+      "Secure random number generation is unavailable in this browser.",
+    );
+  }
+
+  //Calculate the largest acceptable range
+  const limit = Math.floor(256 / maxExclusive) * maxExclusive;
+
+  //Create a one-byte array
+  const randomValues = new Uint8Array(1);
+
+  //Keep generating bytes until an acceptable value is found
+  while (true) {
+    try {
+      crypto.getRandomValues(randomValues);
+    } catch {
+      throw new Error("Secure random number generation failed.");
+    }
+
+    const randomByte = randomValues[0];
+
+    // Reject values that would introduce modulo bias
+    if (randomByte >= limit) {
+      continue;
+    }
+
+    // Return an unbiased random index
+    return randomByte % maxExclusive;
+  }
+}
+
 /*Display validation feedback */
 
 function clearFeedback() {
