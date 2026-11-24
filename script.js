@@ -252,6 +252,139 @@ function getSecureRandomIndex(maxExclusive) {
   }
 }
 
+/*Select Guaranteed Characters */
+
+function selectGuaranteedCharacters(characterPools) {
+  return characterPools.map((characterPool) => {
+    const characters = characterPool.characters;
+
+    const randomIndex = getSecureRandomIndex(characters.length);
+
+    return characters[randomIndex];
+  });
+}
+
+/*Build a Combined Character Pool */
+
+function buildCombinedCharacterPool(characterPools) {
+  return characterPools
+    .map((characterPool) => characterPool.characters)
+    .join("");
+}
+
+/* Fill Remaining Password Positions */
+
+function fillRemainingCharacters(
+  guaranteedCharacters,
+  combinedCharacterPool,
+  passwordLength,
+) {
+  const remainingCount = passwordLength - guaranteedCharacters.length;
+
+  const passwordCharacters = [...guaranteedCharacters];
+
+  for (let i = 0; i < remainingCount; i++) {
+    const randomIndex = getSecureRandomIndex(combinedCharacterPool.length);
+
+    const selectedCharacter = combinedCharacterPool[randomIndex];
+
+    passwordCharacters.push(selectedCharacter);
+  }
+
+  return passwordCharacters;
+}
+
+/* Cryptographically Secure Fisher-Yates Shuffle */
+
+function shufflePasswordCharacters(passwordCharacters) {
+  const shuffledCharacters = [...passwordCharacters];
+
+  for (let i = shuffledCharacters.length - 1; i > 0; i--) {
+    const randomIndex = getSecureRandomIndex(i + 1);
+
+    [shuffledCharacters[i], shuffledCharacters[randomIndex]] = [
+      shuffledCharacters[randomIndex],
+      shuffledCharacters[i],
+    ];
+  }
+
+  return shuffledCharacters;
+}
+
+/*Assemble The Final Password  */
+
+function generatePassword(passwordLength) {
+  //Build the available character categories
+  const characterPools = buildCharacterPools();
+
+  //Select one character from every enabled categories
+  const guaranteedCharacters = selectGuaranteedCharacters(characterPools);
+
+  //Combine all available characters into one pool
+  const combinedCharacterPool = buildCombinedCharacterPool(characterPools);
+
+  //Fill the remaining password position
+  const passwordCharacters = fillRemainingCharacters(
+    guaranteedCharacters,
+    combinedCharacterPool,
+    passwordLength,
+  );
+
+  // Randomize the arrangement of all characters
+  const shuffledCharacters = shufflePasswordCharacters(passwordCharacters);
+
+  // Convert the shuffled character array into a string
+  return shuffledCharacters.join("");
+}
+
+
+/* Verify Generated Password Requirements */
+
+function verifyGeneratedPassword(password, passwordLength,characterPools) {
+  // Confirm that the generated password is a string
+  const isPasswordString = typeof password === "string";
+
+  if (!isPasswordString) {
+    return {
+      isValid: false,
+      hasCorrectLength: false,
+      containsOnlyPermittedCharacters: false,
+      includesEveryEnabledCategory: false,
+    };
+  }
+
+  // Convert the password into an array of characters
+  const passwordCharacters = [...password];
+
+  // Verify the exact password length
+  const hasCorrectLength =
+    password.length === passwordLength;
+
+  // Verify that every character belongs to an enabled pool
+  const containsOnlyPermittedCharacters = passwordCharacters.every((character) =>
+      characterPools.some((pool) =>
+        pool.characters.includes(character)
+      )
+    );
+
+  // Verify that every enabled category is represented
+  const includesEveryEnabledCategory = characterPools.every((pool) =>
+      passwordCharacters.some((character) =>
+        pool.characters.includes(character)
+      )
+    );
+
+  // Determine whether all requirements have been satisfied
+  const isValid = hasCorrectLength && containsOnlyPermittedCharacters && includesEveryEnabledCategory;
+
+  return {
+    isValid,
+    hasCorrectLength,
+    containsOnlyPermittedCharacters,
+    includesEveryEnabledCategory,
+  };
+}
+
 /*Display validation feedback */
 
 function clearFeedback() {
