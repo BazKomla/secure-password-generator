@@ -337,10 +337,9 @@ function generatePassword(passwordLength) {
   return shuffledCharacters.join("");
 }
 
-
 /* Verify Generated Password Requirements */
 
-function verifyGeneratedPassword(password, passwordLength,characterPools) {
+function verifyGeneratedPassword(password, passwordLength, characterPools) {
   // Confirm that the generated password is a string
   const isPasswordString = typeof password === "string";
 
@@ -357,25 +356,24 @@ function verifyGeneratedPassword(password, passwordLength,characterPools) {
   const passwordCharacters = [...password];
 
   // Verify the exact password length
-  const hasCorrectLength =
-    password.length === passwordLength;
+  const hasCorrectLength = password.length === passwordLength;
 
   // Verify that every character belongs to an enabled pool
-  const containsOnlyPermittedCharacters = passwordCharacters.every((character) =>
-      characterPools.some((pool) =>
-        pool.characters.includes(character)
-      )
-    );
+  const containsOnlyPermittedCharacters = passwordCharacters.every(
+    (character) =>
+      characterPools.some((pool) => pool.characters.includes(character)),
+  );
 
   // Verify that every enabled category is represented
   const includesEveryEnabledCategory = characterPools.every((pool) =>
-      passwordCharacters.some((character) =>
-        pool.characters.includes(character)
-      )
-    );
+    passwordCharacters.some((character) => pool.characters.includes(character)),
+  );
 
   // Determine whether all requirements have been satisfied
-  const isValid = hasCorrectLength && containsOnlyPermittedCharacters && includesEveryEnabledCategory;
+  const isValid =
+    hasCorrectLength &&
+    containsOnlyPermittedCharacters &&
+    includesEveryEnabledCategory;
 
   return {
     isValid,
@@ -393,13 +391,17 @@ function clearFeedback() {
 }
 
 function handleGenerateRequest() {
-  //Read the latest settings from the interface
+  // Read the latest settings from the interface
   updateSettingsFromControls();
 
-  //Remove feedback from anh previous attempt
+  // Remove feedback from any previous attempt
   clearFeedback();
 
-  //Validate the current configuration
+  // Clear the previous password before starting a new attempt
+  elements.passwordOutput.textContent = "Your password will appear here";
+  elements.characterCount.textContent = "0 characters";
+
+  // Validate the current configuration
   const validation = validateSettings();
 
   if (!validation.isValid) {
@@ -407,7 +409,39 @@ function handleGenerateRequest() {
     return;
   }
 
-  elements.statusMessage.textContent = "Your password settings are valid.";
+  try {
+    // Build the available character pools
+    const characterPools = buildCharacterPools();
+
+    // Generate a password using the requested length
+    const password = generatePassword(settings.length);
+
+    // Verify that the generated password meets all requirements
+    const verification = verifyGeneratedPassword(
+      password,
+      settings.length,
+      characterPools,
+    );
+
+    // Stop if the generated password fails verification
+    if (!verification.isValid) {
+      throw new Error("Generated password verification failed.");
+    }
+
+    // Display the verified password
+    elements.passwordOutput.textContent = password;
+
+    // Display the generated password length
+    elements.characterCount.textContent = `${password.length} characters`;
+
+    // Inform the user that generation was successful
+    elements.statusMessage.textContent =
+      "Your secure password has been generated.";
+  } catch (error) {
+    // Display a general error without exposing technical details
+    elements.errorMessage.textContent =
+      "Unable to generate a secure password. Please try again.";
+  }
 }
 
 /*Handle Settings Changes */
