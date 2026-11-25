@@ -396,6 +396,23 @@ function clearFeedback() {
   elements.errorMessage.textContent = "";
 }
 
+/*Invalidate Previously Generated Password */
+
+function invalidateGeneratedPassword() {
+  // Remove the previous password from application memory
+  generatedPassword = "";
+
+  // Restore the password output placeholder
+  elements.passwordOutput.textContent = "Your password will appear here";
+
+  // Reset the displayed character count
+  elements.characterCount.textContent = "0 characters";
+
+  // Disable both copy buttons
+  elements.inlineCopyButton.disabled = true;
+  elements.copyButton.disabled = true;
+}
+
 function handleGenerateRequest() {
   // Read the latest settings from the interface
   updateSettingsFromControls();
@@ -501,15 +518,29 @@ async function copyPassword() {
 /*Handle Settings Changes */
 
 function handleCharacterOptionChange() {
+  // Synchronize application settings with the interface
   updateSettingsFromControls();
+
+  // Invalidate the previously generated password
+  invalidateGeneratedPassword();
+
+  // Remove previous feedback messages
   clearFeedback();
 }
 
 /*Update the Password Length Display */
 
 function handleLengthChange() {
+  // Synchronize application settings with the interface
   updateSettingsFromControls();
+
+  // Update the displayed password length
   elements.lengthValue.textContent = settings.length;
+
+  // Invalidate the previously generated password
+  invalidateGeneratedPassword();
+
+  // Remove previous feedback messages
   clearFeedback();
 }
 
