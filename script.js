@@ -517,6 +517,32 @@ async function copyPassword() {
 
 /*Handle Settings Changes */
 
+/*Handle Application Reset */
+
+function handleResetRequest() {
+  // Restore the default password length
+  elements.passwordLength.value = DEFAULT_SETTINGS.length;
+
+  // Restore default character selections
+  elements.includeUppercase.checked = DEFAULT_SETTINGS.includeUppercase;
+  elements.includeLowercase.checked = DEFAULT_SETTINGS.includeLowercase;
+  elements.includeNumbers.checked = DEFAULT_SETTINGS.includeNumbers;
+  elements.includeSymbols.checked = DEFAULT_SETTINGS.includeSymbols;
+  elements.excludeAmbiguous.checked = DEFAULT_SETTINGS.excludeAmbiguous;
+
+  // Update the displayed password length
+  elements.lengthValue.textContent = DEFAULT_SETTINGS.length;
+
+  // Synchronize application state with the restored interface
+  updateSettingsFromControls();
+
+  // Remove the previously generated password
+  invalidateGeneratedPassword();
+
+  // Clear previous feedback messages
+  clearFeedback();
+}
+
 function handleCharacterOptionChange() {
   // Synchronize application settings with the interface
   updateSettingsFromControls();
@@ -564,6 +590,9 @@ elements.excludeAmbiguous.addEventListener(
   handleCharacterOptionChange,
 );
 elements.generateButton.addEventListener("click", handleGenerateRequest);
+
+// Restore the application's default configuration
+elements.resetButton.addEventListener("click", handleResetRequest);
 
 // Copy the generated password using either copy button
 elements.inlineCopyButton.addEventListener("click", copyPassword);
