@@ -53,6 +53,9 @@ const settings = {
   ...DEFAULT_SETTINGS,
 };
 
+// Store the currently generated password temporarily in memory
+let generatedPassword = "";
+
 /*Initialize The Interface */
 
 function initializeApp() {
@@ -72,6 +75,9 @@ function initializeApp() {
   //Initialize the password output
   elements.passwordOutput.textContent = "Your password will appear here";
   elements.characterCount.textContent = "0 characters";
+
+  // Clear the previously generated password
+  generatedPassword = "";
 
   //Disable copy button until a password exists
   elements.inlineCopyButton.disabled = true;
@@ -397,6 +403,13 @@ function handleGenerateRequest() {
   // Remove feedback from any previous attempt
   clearFeedback();
 
+  // Clear the previous generated password
+  generatedPassword = "";
+
+  // Disable copy buttons until a new password is verified
+  elements.inlineCopyButton.disabled = true;
+  elements.copyButton.disabled = true;
+
   // Clear the previous password before starting a new attempt
   elements.passwordOutput.textContent = "Your password will appear here";
   elements.characterCount.textContent = "0 characters";
@@ -431,6 +444,13 @@ function handleGenerateRequest() {
     // Display the verified password
     elements.passwordOutput.textContent = password;
 
+    // Store the verified password temporarily in memory
+    generatedPassword = password;
+
+    // Enable both copy buttons
+    elements.inlineCopyButton.disabled = false;
+    elements.copyButton.disabled = false;
+
     // Display the generated password length
     elements.characterCount.textContent = `${password.length} characters`;
 
@@ -441,6 +461,40 @@ function handleGenerateRequest() {
     // Display a general error without exposing technical details
     elements.errorMessage.textContent =
       "Unable to generate a secure password. Please try again.";
+  }
+}
+/*Copy Generated Password to Clipboard */
+async function copyPassword() {
+  // Clear feedback from any previous action
+  clearFeedback();
+
+  // Confirm that a generated password exists
+  if (!generatedPassword) {
+    elements.errorMessage.textContent =
+      "Please generate a password before copying.";
+    return;
+  }
+
+  // Check whether the browser supports clipboard access
+  if (
+    !navigator.clipboard ||
+    typeof navigator.clipboard.writeText !== "function"
+  ) {
+    elements.errorMessage.textContent =
+      "Clipboard access is unavailable in this browser.";
+    return;
+  }
+
+  try {
+    // Copy the generated password to the clipboard
+    await navigator.clipboard.writeText(generatedPassword);
+
+    // Confirm that copying was successful
+    elements.statusMessage.textContent = "Password copied to clipboard.";
+  } catch {
+    // Handle clipboard failures without exposing technical details
+    elements.errorMessage.textContent =
+      "Unable to copy the password. Please try again.";
   }
 }
 
@@ -479,6 +533,10 @@ elements.excludeAmbiguous.addEventListener(
   handleCharacterOptionChange,
 );
 elements.generateButton.addEventListener("click", handleGenerateRequest);
+
+// Copy the generated password using either copy button
+elements.inlineCopyButton.addEventListener("click", copyPassword);
+elements.copyButton.addEventListener("click", copyPassword);
 
 /*Start The Application */
 initializeApp();
