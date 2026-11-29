@@ -56,6 +56,8 @@ const settings = {
 // Store the currently generated password temporarily in memory
 let generatedPassword = "";
 
+let copyOperationId = 0;
+
 /*Initialize The Interface */
 
 function initializeApp() {
@@ -319,27 +321,24 @@ function shufflePasswordCharacters(passwordCharacters) {
 
 /*Assemble The Final Password  */
 
-function generatePassword(passwordLength) {
-  //Build the available character categories
-  const characterPools = buildCharacterPools();
-
-  //Select one character from every enabled categories
+function generatePassword(passwordLength, characterPools) {
+  //Select one character from every enabled category
   const guaranteedCharacters = selectGuaranteedCharacters(characterPools);
 
   //Combine all available characters into one pool
   const combinedCharacterPool = buildCombinedCharacterPool(characterPools);
 
-  //Fill the remaining password position
+  //Fill the remaining password positions
   const passwordCharacters = fillRemainingCharacters(
     guaranteedCharacters,
     combinedCharacterPool,
     passwordLength,
   );
 
-  // Randomize the arrangement of all characters
+  //Randomize the arrangement of all characters
   const shuffledCharacters = shufflePasswordCharacters(passwordCharacters);
 
-  // Convert the shuffled character array into a string
+  //Convert the shuffled character array into a string
   return shuffledCharacters.join("");
 }
 
@@ -399,6 +398,9 @@ function clearFeedback() {
 /*Invalidate Previously Generated Password */
 
 function invalidateGeneratedPassword() {
+  // Invalidate any pending clipboard operation
+  copyOperationId++;
+
   // Remove the previous password from application memory
   generatedPassword = "";
 
@@ -419,6 +421,9 @@ function handleGenerateRequest() {
 
   // Remove feedback from any previous attempt
   clearFeedback();
+
+  // Invalidate any pending clipboard operation
+  copyOperationId++;
 
   // Clear the previous generated password
   generatedPassword = "";
@@ -444,7 +449,7 @@ function handleGenerateRequest() {
     const characterPools = buildCharacterPools();
 
     // Generate a password using the requested length
-    const password = generatePassword(settings.length);
+    const password = generatePassword(settings.length, characterPools);
 
     // Verify that the generated password meets all requirements
     const verification = verifyGeneratedPassword(
@@ -482,6 +487,9 @@ function handleGenerateRequest() {
 }
 /*Copy Generated Password to Clipboard */
 async function copyPassword() {
+  // Assign a unique identifier to this copy operation
+  const currentCopyOperationId = ++copyOperationId;
+
   // Clear feedback from any previous action
   clearFeedback();
 
@@ -502,13 +510,26 @@ async function copyPassword() {
     return;
   }
 
+  // Preserve the password associated with this operation
+  const passwordToCopy = generatedPassword;
+
   try {
     // Copy the generated password to the clipboard
-    await navigator.clipboard.writeText(generatedPassword);
+    await navigator.clipboard.writeText(passwordToCopy);
+
+    // Ignore feedback from an outdated copy operation
+    if (currentCopyOperationId !== copyOperationId) {
+      return;
+    }
 
     // Confirm that copying was successful
     elements.statusMessage.textContent = "Password copied to clipboard.";
   } catch {
+    // Ignore errors from an outdated copy operation
+    if (currentCopyOperationId !== copyOperationId) {
+      return;
+    }
+
     // Handle clipboard failures without exposing technical details
     elements.errorMessage.textContent =
       "Unable to copy the password. Please try again.";
