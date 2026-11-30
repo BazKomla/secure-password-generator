@@ -9,9 +9,8 @@ A lightweight, browser-based password generator that helps users create strong, 
 
 ## Live Demo
 
-**Not deployed yet.**
+[View SecureKey Live](https://bazkomla.github.io/secure-password-generator/)
 
-SecureKey is currently run locally. A public HTTPS demo will be added after deployment to a free static hosting provider.
 
 ## Screenshot
 
